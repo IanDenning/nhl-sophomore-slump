@@ -1,6 +1,8 @@
 # Is the NHL Sophomore Slump Real?
 
-Testing one of hockey's oldest narratives with 20 seasons of Calder Trophy finalists (2005-06 to 2024-25).
+Testing one of hockey's oldest narratives with 20 seasons of Calder Trophy candidates (2005-06 to 2025-26), using paired t-tests.
+
+📄 **[Read the full paper (PDF)](reports/sophomore_slumps_paper.pdf)**
 
 **Ian Denning** · Built in R
 
@@ -15,10 +17,10 @@ Every year, broadcasters warn that last season's breakout rookie is due for a "s
 | Group | Sample | Rookie | Sophomore | Change | Paired t-test |
 |---|---|---|---|---|---|
 | **Skaters** (points per game) | 99 | 0.696 | 0.697 | +0.001 | p = 0.94 — **no slump** |
-| **Goalies** (save %) | 34 | .915 | .908 | −.007 | p < 0.001 — **real drop** |
+| **Goalies** (save %) | 29 | .914 | .908 | −.007 | p < 0.001 — **real drop** |
 
 - **Skaters do not slump.** Top Calder vote-getters produce almost exactly the same points per game in their second season.
-- **Goalies do.** Save percentage falls by about 7 points (.007) on average. The drop holds when Alex Nedeljkovic (15 sophomore GP) is removed and when the sample is limited to goalies with 30+ GP in both seasons.
+- **Goalies do.** Save percentage falls by about 7 points (.007) on average (primary analysis: goalies with 30+ GP in both seasons, t = −3.99, df = 28). The drop holds in the full sample (n = 34) and when Alex Nedeljkovic (15 sophomore GP) is removed (n = 33).
 - **It matters on the scoreboard.** For a starter facing an average workload (~1,900 shots), a .007 drop is about **13 extra goals allowed per season**. Across the 2025-26 standings, goal differential explains 86% of the variance in wins (R² = 0.856).
 
 ![League-wide save percentage by season](figures/league_svpct_by_season_2008_2024.png)
@@ -37,8 +39,9 @@ League-wide save percentage has fallen every season since its 2015-16 peak (char
 | `data/raw/nhl_standings_2025_26.csv` | Final 2025-26 regular-season standings | NHL.com |
 
 **Sample rules**
-- **Skaters:** the top 5 skaters by Calder votes each season. Goalies are removed first, then skaters are ranked by votes, so every season contributes exactly 5 skaters. (The final dataset has 99: Olli Määttä, 2013-14, is not included.)
-- **Goalies:** every goalie who received Calder votes and played a sophomore season.
+- **Seasons:** 2005-06 onward, the first season under the hard salary cap.
+- **Skaters:** the top 5 skaters by Calder votes each season (goalies are removed first, so every season contributes exactly 5). Players needed 40+ GP in both seasons, matching the CBA's accrued-season definition. Olli Määttä (2013-14, 20 sophomore GP) was removed, leaving 99. Gabriel Landeskog (36 sophomore GP) was kept as a noted exception.
+- **Goalies:** every goalie who received at least one Calder vote, since so few appear on the ballot (34). Mike Smith, Robin Lehner and Jacob Markström were excluded for too few games. The primary analysis uses goalies with 30+ GP in both seasons (n = 29), the CBA's goalie threshold and the only goalie sample that passes the normality check.
 
 ## Methods
 
@@ -78,9 +81,10 @@ nhl-sophomore-slump/
 
 ## Limitations
 
-- Calder finalists are chosen because their rookie season was exceptional, so some regression toward the mean is expected. That makes the skaters' *lack* of a drop more notable, not less.
 - Goalie samples are small (29–34), so the size of the drop is less certain than its direction.
-- Points per game ignores ice time and deployment changes between seasons.
+- Points per game undervalues defensemen and ignores changes in ice time and deployment, though each player is only compared with himself.
+- Three shortened seasons (2012-13, 2019-20, 2020-21) are kept as observed, not scaled to 82 games.
+- See Section 5 of the paper for the full discussion.
 
 ---
 
