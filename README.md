@@ -2,7 +2,7 @@
 
 Testing one of hockey's oldest narratives with 20 seasons of Calder Trophy candidates (2005-06 to 2025-26), using paired t-tests.
 
-📄 **[Read the full paper (PDF)](reports/sophomore_slumps_paper.pdf)**
+**[Read the full paper (PDF)](reports/sophomore_slumps_paper.pdf)**
 
 **Ian Denning** · Built in R
 
