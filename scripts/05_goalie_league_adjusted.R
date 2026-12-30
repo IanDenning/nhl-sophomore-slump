@@ -2,7 +2,7 @@
 # Robustness Check — Is the goalie drop just the league trend?
 #
 # League-wide SV% has fallen every season since its 2015-16 peak
-# (figures/league_svpct_by_season_2008_2024.png). If save
+# (figures/league_svpct_by_season_2005_2026.png). If save
 # percentages are falling everywhere, a sophomore goalie could
 # "decline" without getting any worse relative to his peers.
 #
@@ -13,26 +13,37 @@
 # Also runs a Wilcoxon signed-rank test, since the full-sample
 # differences fail the Shapiro-Wilk normality check (p ≈ 0.02).
 #
-# Coverage: MoneyPuck data runs 2008-09 to 2024-25, so goalies
-# whose rookie season was before 2008-09 or whose sophomore
-# season is after 2024-25 are dropped (n = 29 of 34).
+# Coverage: NHL goalie seasons 2005-06 to 2025-26, so every goalie in
+# the sample has a league average for both of his seasons.
 #
-# Inputs: data/raw/moneypuck_goalies_2008_2024.csv
+# Inputs: data/raw/nhl_goalie_seasons_2005_2026.csv
 #         data/processed/sophomore_slumps_goalies.csv
 # ============================================================
 
 library(tidyverse)
 
 goalies <- read_csv("data/processed/sophomore_slumps_goalies.csv")
-mp      <- read_csv("data/raw/moneypuck_goalies_2008_2024.csv")
+nhl     <- read_csv("data/raw/nhl_goalie_seasons_2005_2026.csv")
 
 
-# ── 1. League SV% by season (all situations) ─────────────────
-# MoneyPuck "season" = the year the season starts (2008 = 2008-09)
-league_sv <- mp |>
-  filter(situation == "all") |>
-  group_by(season) |>
-  summarise(league_sv = 1 - sum(goals) / sum(ongoal))
+# ── 1. League SV% by season ──────────────────────────────────
+# Total saves / total shots, so busy goalies count for more.
+# season_start = the year the season starts (2008 = 2008-09)
+league_sv <- nhl |>
+  group_by(season = season_start) |>
+  summarise(league_sv = sum(saves) / sum(shots_against))
+
+league_plot <- ggplot(league_sv, aes(x = season, y = league_sv)) +
+  geom_line(color = "dodgerblue", linewidth = 1) +
+  geom_point(color = "dodgerblue", size = 2.5) +
+  scale_y_continuous(labels = scales::label_number(accuracy = 0.001)) +
+  labs(title = "League-Wide Save Percentage by Season",
+       subtitle = "2005-06 to 2025-26, regular season",
+       x = "Season start year", y = "Save percentage",
+       caption = "Data: NHL.com | By Ian Denning (@ian.n.denning)") +
+  theme_minimal(base_size = 13)
+ggsave("figures/league_svpct_by_season_2005_2026.png", league_plot,
+       width = 9, height = 5.5, dpi = 150, bg = "white")
 
 
 # ── 2. Attach league average for rookie and sophomore season ─
@@ -54,6 +65,13 @@ cat("Mean league-adjusted SV% change:", round(mean(goalies_adj$adj_diff), 4), "\
 
 # ── 3. Test: is the league-adjusted change different from 0? ─
 t.test(goalies_adj$adj_diff)
+
+# Same test on the primary sample (30+ GP in both seasons)
+goalies_adj30 <- goalies_adj |> filter(Year1_GP >= 30, Year2_GP >= 30)
+cat("30+ GP sample:", nrow(goalies_adj30), "\n")
+t.test(goalies_adj30$raw_diff)
+t.test(goalies_adj30$adj_diff)
+
 wilcox.test(goalies_adj$adj_diff, exact = FALSE)
 
 
