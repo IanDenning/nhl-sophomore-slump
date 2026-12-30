@@ -1,32 +1,34 @@
 # ============================================================
 # Practical Significance — Goals Allowed Calculation
-# Using MoneyPuck data (2008-2024) to ground the SV% decline
+# Using NHL goalie seasons (2005-06 to 2025-26) to ground the SV% decline
 # in real shot volume context
 #
-# Inputs: data/raw/moneypuck_goalies_2008_2024.csv
+# Inputs: data/raw/nhl_goalie_seasons_2005_2026.csv
 #         data/processed/sophomore_slumps_goalies.csv
 #         data/raw/nhl_standings_2025_26.csv
 # ============================================================
 
 library(tidyverse)
 
-goalies_2008_to_2024 <- read_csv("data/raw/moneypuck_goalies_2008_2024.csv")
-standings_202526     <- read_csv("data/raw/nhl_standings_2025_26.csv")
+goalie_seasons   <- read_csv("data/raw/nhl_goalie_seasons_2005_2026.csv")
+standings_202526 <- read_csv("data/raw/nhl_standings_2025_26.csv")
 
 goalies_gp30 <- read_csv("data/processed/sophomore_slumps_goalies.csv") |>
   filter(Year1_GP >= 30, Year2_GP >= 30) |>
   mutate(Diff = SV_pct_Y2 - SV_pct_Y1)
 
-# ── Filter: situation = all, GP >= 30 ────────────────────────
-mp_filtered <- goalies_2008_to_2024 |>
-  filter(situation == "all" & games_played >= 30) |>
-  mutate(total_shots = lowDangerShots + mediumDangerShots + highDangerShots)
+# ── Filter: GP >= 30 ─────────────────────────────────────────
+# Uses shots ON GOAL, because save percentage is saves / shots on goal.
+# (The first version summed MoneyPuck's low/medium/high-danger shots,
+# which also count missed shots, so it overstated the workload.)
+starters <- goalie_seasons |>
+  filter(gp >= 30)
 
 # ── Average shots faced per season ───────────────────────────
-mean_shots <- mean(mp_filtered$total_shots)
-median_shots <- median(mp_filtered$total_shots)
+mean_shots <- mean(starters$shots_against)
+median_shots <- median(starters$shots_against)
 
-cat("Qualifying goalie-seasons:", nrow(mp_filtered), "\n")
+cat("Qualifying goalie-seasons:", nrow(starters), "\n")
 cat("Mean shots faced per season:", round(mean_shots, 1), "\n")
 cat("Median shots faced per season:", round(median_shots, 1), "\n")
 
